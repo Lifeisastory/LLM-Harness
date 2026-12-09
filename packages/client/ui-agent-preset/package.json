@@ -37,7 +37,8 @@
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-ui-responsive"
+        "@deepseek-ai/dsh-client-ui-responsive",
+        "@deepseek-ai/dsh-client-ui-sidebar"
       ],
       "platform": "web"
     }
@@ -72,7 +73,8 @@
     "@deepseek-ai/dsh-session": "workspace:*",
     "@deepseek-ai/dsh-util-values": "workspace:*",
     "react": "^19.3.1",
-    "@deepseek-ai/dsh-client-ui-responsive": "workspace:*"
+    "@deepseek-ai/dsh-client-ui-responsive": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-sidebar": "workspace:*"
   },
   "files": [
     "locale/*.json",

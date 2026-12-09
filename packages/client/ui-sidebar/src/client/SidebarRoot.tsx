@@ -38,8 +38,9 @@ import css from './SidebarRoot.module.css'
 /** Wide-content unmount delay; matches the 150ms wide-content fade-out. */
 const COLLAPSE_SETTLE_MS = 150
 
-/** Format complete-build metadata for the local brand badge. */
+/** Format complete-build metadata for the sidebar footer. */
 function localBuildVersion(): string | undefined {
+  if (process.env.DSH_CLIENT_BUILD_PROFILE === 'official') return undefined
   const version = process.env.DSH_CLIENT_VERSION
   if (version === undefined) return undefined
   const commit = process.env.DSH_CLIENT_COMMIT_HASH
@@ -238,7 +239,7 @@ export function SidebarRoot({
   }
 
   const buildVersion = localBuildVersion()
-  // The local-build fallbacks copy the badge text; the brand button below
+  // The local-build fallbacks copy the version text; the brand button below
   // skips New Session for clicks inside them. The click still bubbles, so
   // document-level outside-click listeners see it.
   // Each successful copy bumps the key so a repeated copy replays the toast.
@@ -312,7 +313,7 @@ export function SidebarRoot({
             (the drag-row controls rule would subtract a button);
             the collapsed rail's logo is the expand toggle below instead.
             Mouse clicks on the local-build fallbacks copy the version instead. */}
-        {wide && (() => {
+        {wide && <div className={clsx(css.brandRow, css.wide)}>{(() => {
           const identity = (
             <span className={css.brandIdentity} aria-hidden="true">
               <span className={css.brandMark}>
@@ -325,11 +326,10 @@ export function SidebarRoot({
               <span className={css.brandName}>
                 {renderSlot('sidebar.brand.name', {}, {
                   fallback: buildVersion === undefined
-                    ? <span className={css.fallbackBrandName}>{t('brand.localBuild')}</span>
+                    ? <span className={css.fallbackBrandName}>{t('brand.name')}</span>
                     : (
                       <span className={clsx(css.localBuildBrand, css.copyVersion)} data-copy-version onClick={copyVersion(buildVersion)}>
-                        <span className={css.localBuildTitle}>{t('brand.localBuild')}</span>
-                        <span className={css.buildVersion}>{buildVersion}</span>
+                        <span className={css.localBuildTitle}>{t('brand.name')}</span>
                       </span>
                     ),
                 })}
@@ -352,7 +352,7 @@ export function SidebarRoot({
                 {identity}
               </button>
             )
-        })()}
+        })()}{renderSlot('sidebar.brand.actions', {})}</div>}
         {!darwinDesktop && toggle}
       </div>
 
@@ -445,6 +445,12 @@ export function SidebarRoot({
         <div className={css.settingsArea}>
           {renderSlot('sidebar.settings', { wide })}
         </div>
+        {wide && buildVersion !== undefined && <button
+          type="button"
+          className={css.buildVersion}
+          aria-label={t('version.copy', { version: buildVersion })}
+          onClick={copyVersion(buildVersion)}
+        >{buildVersion}</button>}
       </div>
     </div>
   )

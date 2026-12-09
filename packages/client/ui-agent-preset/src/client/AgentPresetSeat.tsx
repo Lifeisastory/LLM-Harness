@@ -1,14 +1,8 @@
 /**
- * The agent-preset chip on the new-session screen, beside the workspace
- * picker.
+ * The sidebar's agent-preset picker. Blank Sessions accept the selection;
+ * started Sessions keep their preset while the choice opens a new chat.
  *
- * It lives here rather than in the composer because the choice is only
- * available before a conversation starts: once a turn has run, the session's
- * history was produced under that preset's tools and the host refuses to swap
- * them. A control that spends most of its life disabled belongs on the screen
- * where it still works.
- *
- * The menu opens on the staged choice, which starts as the deployment default.
+ * The menu shows the staged choice, the current Session mode, or the deployment default.
  * Picking stages; the choice reaches a session when one becomes current.
  */
 
@@ -18,8 +12,7 @@ import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-cli
 import {
   IconAgentPresetOutlineRegular, IconChevronDownOutlineRegular, IconWarningOutlineRegular, Menu, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-// Type-only: pulls the ui-conversation SlotMap merge (the hero seat).
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 // Type-only: the `useMediaQuery` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { AgentPresetSeatState } from './seat-store.ts'
@@ -27,7 +20,7 @@ import { presetDisplayText } from './locales.ts'
 import { requiresCodingTools } from './settings-store.ts'
 import css from './AgentPresetSeat.module.css'
 
-/** Registration-side business face for the hero chip. */
+/** Registration-side business face for the sidebar picker. */
 export interface AgentPresetSeatInjected {
   hooks: {
     /** Shared Developer tools preference; off hides the PTC and Minimal menu choices. */
@@ -37,7 +30,7 @@ export interface AgentPresetSeatInjected {
   }
   /** Read the roster when the chip first renders. */
   load: () => Promise<void>
-  /** Stage one preset for the next session; resolves to a refusal, or undefined. */
+  /** Select a preset for a blank Session or a new chat; resolves to a refusal, or undefined. */
   select: (id: string) => Promise<string | undefined>
   /** Acknowledge the refusal whose Toast finished. */
   dismissRefusal: (error: AgentPresetSeatState['error']) => void
@@ -71,7 +64,7 @@ function introStaggerMs(count: number): number {
 
 /** Full component props. */
 export type AgentPresetSeatProps =
-  PropsRuntime<'conversation.hero.agentPreset'>
+  PropsRuntime<'sidebar.brand.actions'>
   & PropsLocale<'settings.agentPreset'>
   & InjectFace<AgentPresetSeatInjected>
 
@@ -98,7 +91,7 @@ function RefusalToast({ error, t, dismiss }: {
 }
 
 /**
- * Render the new-session agent-preset chip.
+ * Render the sidebar agent-preset picker.
  * @param props - composed slot props.
  * @returns The chip and any pending selection refusal, or null outside the main view.
  */
@@ -192,44 +185,47 @@ export function AgentPresetSeat({
 
   return (
     <>
-      {ready && <Menu
-        open={open && options.length > 0}
-        onClose={closeMenu}
-        items={options.map((option) => {
-          const text = presetDisplayText(option, t)
-          return {
-            id: option.id,
-            // Name and description together: the id alone never says what a
-            // preset does, which is why the roster carries display copy.
-            label: (
-              <span className={css.item}>
-                <span className={css.itemName}>{text.name}</span>
-                <span className={css.itemDesc}>{text.description ?? t('noDescription')}</span>
-              </span>
-            ),
-          }
-        })}
-        selectedId={state.current}
-        onSelect={selectPreset}
-        align="start"
-        portal
-        className={css.menuAnchor}
-        anchor={(
-          <button
-            type="button"
-            className={css.seat}
-            aria-haspopup="menu"
-            aria-expanded={open && options.length > 0}
-            title={(typeof state.error === 'object' ? state.error?.reason : state.error) ?? t('seatHint')}
-            disabled={state.busy || options.length === 0}
-            onClick={() => { setOpen(value => !value) }}
-          >
-            <IconAgentPresetOutlineRegular className={introducing ? `${css.seatIcon} ${css.introIcon}` : css.seatIcon} />
-            <span className={css.seatLabel}>{shownLabel}</span>
-            <IconChevronDownOutlineRegular className={css.chevron} />
-          </button>
-        )}
-      />}
+      {ready && <span className={css.sidebarSeat}>
+        <span className={css.separator} aria-hidden="true">·</span>
+        <Menu
+          open={open && options.length > 0}
+          onClose={closeMenu}
+          items={options.map((option) => {
+            const text = presetDisplayText(option, t)
+            return {
+              id: option.id,
+              // Name and description together: the id alone never says what a
+              // preset does, which is why the roster carries display copy.
+              label: (
+                <span className={css.item}>
+                  <span className={css.itemName}>{text.name}</span>
+                  <span className={css.itemDesc}>{text.description ?? t('noDescription')}</span>
+                </span>
+              ),
+            }
+          })}
+          selectedId={state.current}
+          onSelect={selectPreset}
+          align="start"
+          portal
+          className={css.menuAnchor}
+          anchor={(
+            <button
+              type="button"
+              className={css.seat}
+              aria-haspopup="menu"
+              aria-expanded={open && options.length > 0}
+              title={(typeof state.error === 'object' ? state.error?.reason : state.error) ?? t('seatHint')}
+              disabled={state.busy || options.length === 0}
+              onClick={() => { setOpen(value => !value) }}
+            >
+              <IconAgentPresetOutlineRegular className={introducing ? `${css.seatIcon} ${css.introIcon}` : css.seatIcon} />
+              <span className={css.seatLabel}>{shownLabel}</span>
+              <IconChevronDownOutlineRegular className={css.chevron} />
+            </button>
+          )}
+        />
+      </span>}
       {toast !== null && (
         <RefusalToast key={toast.seq} error={toast.error} t={t} dismiss={dismissRefusal} />
       )}

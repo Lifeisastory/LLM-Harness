@@ -2,6 +2,7 @@
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': '从左侧栏取消固定',
   'panels.unpin': '从侧边栏取消固定{name}',
   'session.new': '新会话',
@@ -11,6 +12,7 @@ export const zh = {
   'panels.label': '全局面板',
   'navigation.label': '导航',
   'panels.more': '更多',
+  'version.copy': '复制版本号 {version}',
   'version.copied': '版本号复制成功',
 } satisfies Record<string, string>
 
@@ -19,6 +21,7 @@ export type SidebarKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': 'Unpin from left sidebar',
   'panels.unpin': 'Unpin {name} from sidebar',
   'session.new': 'New Session',
@@ -28,11 +31,13 @@ export const en = {
   'panels.label': 'Global panels',
   'navigation.label': 'Navigation',
   'panels.more': 'More',
+  'version.copy': 'Copy version {version}',
   'version.copied': 'Version copied',
 } satisfies Record<SidebarKey, string>
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': '左サイドバーから固定解除',
   'panels.unpin': '{name}をサイドバーから固定解除',
   'session.new': '新規セッション',
@@ -42,11 +47,13 @@ export const ja = {
   'panels.label': 'グローバルパネル',
   'navigation.label': 'ナビゲーション',
   'panels.more': 'その他',
+  'version.copy': 'バージョン {version} をコピー',
   'version.copied': 'バージョンをコピーしました',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': 'Desanclar de la barra lateral izquierda',
   'panels.unpin': 'Desfijar {name} de la barra lateral',
   'session.new': 'Nueva sesión',
@@ -56,11 +63,13 @@ export const es = {
   'panels.label': 'Paneles globales',
   'navigation.label': 'Navegación',
   'panels.more': 'Más',
+  'version.copy': 'Copiar versión {version}',
   'version.copied': 'Versión copiada',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': "Retirer l'épingle de la barre latérale gauche",
   'panels.unpin': 'Désépingler {name} de la barre latérale',
   'session.new': 'Nouvelle séance',
@@ -70,11 +79,13 @@ export const fr = {
   'panels.label': 'Panneaux globaux',
   'navigation.label': 'Navigation',
   'panels.more': 'Plus',
+  'version.copy': 'Copier la version {version}',
   'version.copied': 'Version copiée',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': 'Von der linken Seitenleiste lösen',
   'panels.unpin': '{name} von der Seitenleiste lösen',
   'session.new': 'Neue Sitzung',
@@ -84,11 +95,13 @@ export const de = {
   'panels.label': 'Globale Bereiche',
   'navigation.label': 'Navigation',
   'panels.more': 'Mehr',
+  'version.copy': 'Version {version} kopieren',
   'version.copied': 'Version kopiert',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': 'Открепить от левой боковой панели',
   'panels.unpin': 'Открепить {name} от боковой панели',
   'session.new': 'Новая сессия',
@@ -98,11 +111,13 @@ export const ru = {
   'panels.label': 'Глобальные панели',
   'navigation.label': 'Навигация',
   'panels.more': 'Ещё',
+  'version.copy': 'Скопировать версию {version}',
   'version.copied': 'Версия скопирована',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  'brand.name': 'DSH',
   'panels.unpinTooltip': 'Soltar da barra lateral esquerda',
   'panels.unpin': 'Desafixar {name} da barra lateral',
   'session.new': 'Nova sessão',
@@ -112,5 +127,6 @@ export const pt = {
   'panels.label': 'Painéis globais',
   'navigation.label': 'Navegação',
   'panels.more': 'Mais',
+  'version.copy': 'Copiar versão {version}',
   'version.copied': 'Versão copiada',
 } satisfies Record<keyof typeof en, string>

@@ -1,13 +1,4 @@
-// Web e2e scenario: agent-preset selection. Every lane mounts the plugin's
-// own shipped presets; this is the lane that puts them in front of a browser.
-//
-// Two surfaces, one host rule: a session's composition is fixed when the
-// session starts. Before that, the new-session chip stages the choice beside
-// the workspace picker — the only screen where it still works. After it, the
-// session header names what the session runs and offers no control at all,
-// because the host answers `agent-preset-locked` to anything else.
-//
-// Zero model calls: no replay fixture mounts, so a stray stream fails loud.
+/** Sidebar preset selection, blank-session updates, and new chats from started Sessions. */
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -30,7 +21,7 @@ import { openSettings,
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/agent-preset-selection', import.meta.url))
-const HERO_EXPECTED = join(SNAPSHOT_DIR, 'hero.expected.md')
+const SIDEBAR_EXPECTED = join(SNAPSHOT_DIR, 'sidebar.expected.md')
 const MENU_EXPECTED = join(SNAPSHOT_DIR, 'menu.expected.md')
 const HEADER_EXPECTED = join(SNAPSHOT_DIR, 'header.expected.md')
 const MODE = webSnapshotMode()
@@ -277,8 +268,8 @@ describe('web e2e: agent-preset selection', () => {
     await dialog.getByRole('button', { name: 'Set as new task default: Minimal mode' }).waitFor({ timeout: 10_000 })
     await dialog.getByRole('button', { name: 'Close' }).last().click()
 
-    const snapshot = await captureStableAria(page, '[class*="heroWorkspaceRow"]', scaffold.workspaceCwd)
-    await compareOrRefreshGolden(HERO_EXPECTED, snapshot, MODE)
+    const snapshot = await captureStableAria(page, '[class*="logoRow"]', scaffold.workspaceCwd)
+    await compareOrRefreshGolden(SIDEBAR_EXPECTED, snapshot, MODE)
     expect(snapshot).toContain('Standard mode')
   })
 
@@ -435,6 +426,30 @@ describe('web e2e: agent-preset selection', () => {
     // Static chrome, not a control: the header can only report a composition
     // the host would refuse to change.
     expect(snapshot).not.toContain('button "Minimal mode"')
+  })
+
+  it('opens another chat from the sidebar mode picker and preserves the started Session', async () => {
+    const previousId = await page.evaluate(() =>
+      (JSON.parse(localStorage.getItem('dsh.sessions.current') ?? '{}') as { sessionId: string }).sessionId)
+    const previous = scaffold.ctx.agents.get(brandString<SessionId>(previousId))
+    if (previous === undefined) throw new Error('The resumed Session is not active')
+    const previousSeq = previous.session.seq
+    const picker = page.locator('[data-slot="sidebar.brand.actions"]')
+    await picker.getByRole('button', { name: 'Minimal mode', exact: true }).click()
+    const [creation] = await Promise.all([
+      page.waitForResponse('**/api/session/create'),
+      page.getByRole('menuitem', { name: /^Standard mode/ }).click(),
+    ])
+    expect(creation.request().postDataJSON()).toHaveProperty('payload.args.request.agentPreset', 'standard')
+    const result = await creation.json() as { result: { ok: boolean; value: { sessionId: SessionId } } }
+    expect(result.result.ok).toBe(true)
+    const nextId = result.result.value.sessionId
+    expect(nextId).not.toBe(previousId)
+    await page.locator(`[data-conversation-session="${nextId}"]`).waitFor()
+    await picker.getByRole('button', { name: 'Standard mode', exact: true }).waitFor()
+    expect(await livePreset(scaffold, nextId)).toBe('standard')
+    expect(previous.session.seq).toBe(previousSeq)
+    expect(scaffold.ctx.agentPresets.presetForSession(previous.session)).toBe('minimal')
   })
 
   it('drove every surface without a page error or a stream warning', () => {

@@ -1,0 +1,3 @@
+- button "New session"
+- button "Standard mode"
+- button "Collapse sidebar"

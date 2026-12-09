@@ -1,20 +1,8 @@
 /**
- * Agent-preset surface plugin, browser half — three surfaces over one roster:
- * a chip on the new-session screen for the session about to start, a
- * read-only label in the session header, and a settings section that lists
- * the roster (selection, the new-task default, a read-only view of each
- * declared composition, and the way into Creator mode).
- *
- * A running session keeps the composition it began with (the host switches a
- * session's preset only before its first turn). That is what splits
- * the choice from the display: the hero chip is before-the-fact, while the
- * header only reports what a session already runs. The default preset is
- * edited where the roster is visible — the settings section's "make default"
- * — so General settings carries no duplicate control for the same field.
- *
- * Coding Tools (General settings) hide PTC and Minimal from the hero menu
- * and Settings roster when off. Hidden saved defaults fall back to Standard;
- * the existing gate clears staged choices while existing sessions keep their composition.
+ * Agent-preset selection in the sidebar, the session header label, and settings.
+ * Blank Sessions accept a preset change; choosing another preset from a started
+ * Session opens a new chat and preserves the existing Session and draft.
+ * Developer tools control whether PTC and Minimal appear among the choices.
  */
 
 // Type-only: pulls the Session Controller service merge (ctx.sessions).
@@ -61,13 +49,13 @@ export type { AgentPresetSectionState, PresetView } from './section-store.ts'
 export type { AgentPresetOption, AgentPresetSettingsState } from './settings-store.ts'
 export { AGENT_PRESET_SETTINGS_NS, writeDefaultPreset } from './settings-store.ts'
 
-/** Required services (cordis fiber inject); `uiResponsive` owns the hero chip's `useMediaQuery` prop. */
+/** Required services (cordis fiber inject); `uiResponsive` owns the sidebar picker's `useMediaQuery` prop. */
 export const inject = [
   'slots', 'sessions', 'locale', 'remote', 'remote.agentPresets', 'remote.settings', 'configForms', 'uiResponsive',
 ]
 
 /**
- * Mount the roster surfaces: hero chip, session-header label, settings section.
+ * Mount the roster surfaces: sidebar picker, session-header label, settings section.
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: ClientContext): void {
@@ -190,6 +178,13 @@ export function apply(ctx: ClientContext): void {
         load: () => seat.load(),
         select: async (id: string) => {
           const state = seat.store.getSnapshot()
+          const current = sessionId === undefined ? undefined : ctx.sessions.list.getSnapshot().byId[sessionId]
+          if (current !== undefined && !current.blank) {
+            if (state.current !== id) {
+              scope.uiWorkspace.startSession(undefined, { clearPreviousDraft: false, agentPreset: id })
+            }
+            return undefined
+          }
           const from = analyticsMode(state.current)
           const to = analyticsMode(id)
           const enabled = toolsSettings.getSnapshot().value?.enabled
@@ -223,11 +218,11 @@ export function apply(ctx: ClientContext): void {
 
     scope.effect(() => {
       creatorDraft = startCreatorDraft
-      const chip = scope.slots.register({
-        name: 'conversation.hero.agentPreset',
+      const chip = scope.slots.inject('sidebar.brand.actions', () => scope.slots.register({
+        name: 'sidebar.brand.actions',
         locale: 'settings.agentPreset',
         inject: seatInjected,
-      }, AgentPresetSeat)
+      }, AgentPresetSeat))
       const label = scope.slots.register({
         name: 'conversation.session.header.actions',
         id: 'agent-preset',
@@ -241,7 +236,7 @@ export function apply(ctx: ClientContext): void {
         chip()
         label()
       }
-    }, 'ui-agent-preset: new-session chip and header label')
+    }, 'ui-agent-preset: sidebar picker and header label')
 
     scope.slots.inject('plugins.add.actions', () => scope.slots.register({
       name: 'plugins.add.actions',

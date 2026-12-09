@@ -1,5 +1,18 @@
-/* Agent-preset chip on the new-session screen, beside the workspace picker.
-   Geometry mirrors HeroShell's .workspace so the two read as one row. */
+/* Mode picker shares the sidebar brand row's vertical center. */
+
+.sidebarSeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.separator {
+  flex: none;
+  color: var(--dsw-alias-label-caption);
+  font-size: 13px;
+  line-height: 24px;
+}
 
 /* Overflow-driven degradation (mirrors HeroShell's .workspace), no
    breakpoint: the label shrinks with an ellipsis down to nothing, so the
@@ -32,6 +45,7 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  -webkit-app-region: no-drag;
 }
 
 .seat[aria-expanded='true'] {

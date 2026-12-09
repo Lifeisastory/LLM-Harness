@@ -64,6 +64,9 @@
     },
     {
       "path": "../../util/values"
+    },
+    {
+      "path": "../ui-sidebar"
     }
   ]
 }
